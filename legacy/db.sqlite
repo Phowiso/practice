@@ -1,0 +1,26 @@
+CREATE TABLE physical_books (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    inventory_number TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    author TEXT NOT NULL,
+    year INTEGER,
+    location TEXT,
+    status TEXT DEFAULT 'available' CHECK(status IN ('available', 'borrowed', 'lost'))
+);
+
+CREATE TABLE physical_loans (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    book_id INTEGER,
+    reader_card TEXT NOT NULL,
+    date_taken DATE NOT NULL,
+    date_returned DATE,
+    FOREIGN KEY (book_id) REFERENCES physical_books(id)
+);
+
+INSERT INTO physical_books (inventory_number, title, author, year, location, status) VALUES
+('LIB-001', 'Мастер и Маргарита', 'Булгаков М.А.', 1966, 'Секция А, стеллаж 5', 'available'),
+('LIB-002', '1984', 'Джордж Оруэлл', 1949, 'Секция Б, стеллаж 1', 'available'),
+('LIB-003', 'Преступление и наказание', 'Фёдор Достоевский', 1866, 'Секция А, стеллаж 3', 'borrowed');
+
+INSERT INTO physical_loans (book_id, reader_card, date_taken) VALUES
+((SELECT id FROM physical_books WHERE inventory_number = 'LIB-003'), 'R-99999', '2025-11-01');

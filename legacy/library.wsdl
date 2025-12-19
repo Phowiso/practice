@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="LibraryService"
+             targetNamespace="urn:library"
+             xmlns:tns="urn:library"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/"
+             xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+             xmlns="http://schemas.xmlsoap.org/wsdl/">
+
+  <types>
+    <xsd:schema targetNamespace="urn:library">
+      <xsd:complexType name="Book">
+        <sequence>
+          <xsd:element name="id" type="xsd:int"/>
+          <xsd:element name="inventory_number" type="xsd:string"/>
+          <xsd:element name="title" type="xsd:string"/>
+          <xsd:element name="author" type="xsd:string"/>
+          <xsd:element name="year" type="xsd:int" nillable="true"/>
+          <xsd:element name="location" type="xsd:string" nillable="true"/>
+          <xsd:element name="status" type="xsd:string"/>
+        </sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="BookArray">
+        <complexContent>
+          <restriction base="soapenc:Array">
+            <attribute ref="soapenc:arrayType" wsdl:arrayType="tns:Book[]"/>
+          </restriction>
+        </complexContent>
+      </xsd:complexType>
+
+      <xsd:complexType name="OperationResult">
+        <sequence>
+          <xsd:element name="success" type="xsd:boolean"/>
+          <xsd:element name="message" type="xsd:string"/>
+        </sequence>
+      </xsd:complexType>
+    </xsd:schema>
+  </types>
+
+  <message name="getBookByInventoryRequest"><part name="inventory_number" type="xsd:string"/></message>
+  <message name="getBookByInventoryResponse"><part name="return" type="tns:Book"/></message>
+  <message name="searchBooksByAuthorRequest"><part name="author_name" type="xsd:string"/></message>
+  <message name="searchBooksByAuthorResponse"><part name="return" type="tns:BookArray"/></message>
+  <message name="registerLoanRequest"><part name="inventory_number" type="xsd:string"/><part name="reader_card" type="xsd:string"/></message>
+  <message name="registerLoanResponse"><part name="return" type="tns:OperationResult"/></message>
+  <message name="returnBookRequest"><part name="inventory_number" type="xsd:string"/></message>
+  <message name="returnBookResponse"><part name="return" type="tns:OperationResult"/></message>
+
+  <portType name="LibraryPort">
+    <operation name="getBookByInventory"><input message="tns:getBookByInventoryRequest"/><output message="tns:getBookByInventoryResponse"/></operation>
+    <operation name="searchBooksByAuthor"><input message="tns:searchBooksByAuthorRequest"/><output message="tns:searchBooksByAuthorResponse"/></operation>
+    <operation name="registerLoan"><input message="tns:registerLoanRequest"/><output message="tns:registerLoanResponse"/></operation>
+    <operation name="returnBook"><input message="tns:returnBookRequest"/><output message="tns:returnBookResponse"/></operation>
+  </portType>
+
+  <binding name="LibraryBinding" type="tns:LibraryPort">
+    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="getBookByInventory"><soap:operation soapAction="urn:library#getBookByInventory"/><input><soap:body use="encoded" namespace="urn:library" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></input><output><soap:body use="encoded" namespace="urn:library" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></output></operation>
+    <operation name="searchBooksByAuthor"><soap:operation soapAction="urn:library#searchBooksByAuthor"/><input><soap:body use="encoded" namespace="urn:library" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></input><output><soap:body use="encoded" namespace="urn:library" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></output></operation>
+    <operation name="registerLoan"><soap:operation soapAction="urn:library#registerLoan"/><input><soap:body use="encoded" namespace="urn:library" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></input><output><soap:body use="encoded" namespace="urn:library" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></output></operation>
+    <operation name="returnBook"><soap:operation soapAction="urn:library#returnBook"/><input><soap:body use="encoded" namespace="urn:library" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></input><output><soap:body use="encoded" namespace="urn:library" encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></output></operation>
+  </binding>
+
+  <service name="LibraryService">
+    <port name="LibraryPort" binding="tns:LibraryBinding">
+      <soap:address location="http://localhost:8000/legacy/soap-server.php"/>
+    </port>
+  </service>
+</definitions>
